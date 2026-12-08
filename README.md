@@ -179,3 +179,13 @@ This API reaches **Richardson Maturity Model Level 2** because it uses clear res
 
 ### (d) Scaling Analysis (3 Instances Behind a Load Balancer)
 With 3 backend instances behind a load balancer, `node-cache` creates three separate in-memory caches, so updating a hub on one instance only clears that instance's cache while the other two return old data until the 60s timer expires. In the same way, an in-process `EventEmitter` only works inside one Node.js process, so pending notification jobs are lost if that instance crashes and cannot be shared with other instances. To fix this, replace `node-cache` with a shared cache like **Redis** and replace `EventEmitter` with a persistent job queue like **BullMQ (Redis) or RabbitMQ**. Moving cache and background jobs outside the app keeps each backend instance **stateless**, so any instance can serve any user request safely.
+
+---
+
+## Demonstration Flow
+
+1. Start the backend (`cd backend && npm start`) and frontend (`cd frontend && npm run dev`).
+2. On `/`, click **Sign Up** to create a customer account, then log in.
+3. Open **Book Parcel** (`/book`), pick an origin hub, enter destination city, weight, and service type, check the live charge estimate, and submit to receive a `trackingId`.
+4. View and filter parcels on **My Parcels** (`/my-parcels`), cancel a `booked` parcel, or log in via **Agent Login** (`agent@swiftparcel.com` / `agent123`) to advance parcel statuses on **Agent Panel** (`/agent`).
+
