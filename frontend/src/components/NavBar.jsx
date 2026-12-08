@@ -21,15 +21,21 @@ export default function NavBar() {
         <NavLink to="/" end className={getNavLinkClass}>
           Login
         </NavLink>
-        <NavLink to="/book" className={getNavLinkClass}>
-          Book Parcel
-        </NavLink>
-        <NavLink to="/my-parcels" className={getNavLinkClass}>
-          My Parcels
-        </NavLink>
-        <NavLink to="/agent" className={getNavLinkClass}>
-          Agent Panel
-        </NavLink>
+
+        {role === "agent" ? (
+          <NavLink to="/agent" className={getNavLinkClass}>
+            Agent Panel
+          </NavLink>
+        ) : (
+          <>
+            <NavLink to="/book" className={getNavLinkClass}>
+              Book Parcel
+            </NavLink>
+            <NavLink to="/my-parcels" className={getNavLinkClass}>
+              My Parcels
+            </NavLink>
+          </>
+        )}
       </div>
 
       <div className="nav-user">
