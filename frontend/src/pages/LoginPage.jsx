@@ -40,7 +40,7 @@ export default function LoginPage() {
 
   return (
     <div className="container">
-      <div className="card" style={{ maxWidth: "460px", margin: "0 auto" }}>
+      <div className="card login-card">
         <h2 style={{ marginTop: 0 }}>SwiftParcel Login</h2>
 
         {token && (
@@ -76,7 +76,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit" disabled={loading}>
+          <button type="submit" className="login-btn" disabled={loading}>
             {loading ? "Logging in…" : "Login"}
           </button>
         </form>

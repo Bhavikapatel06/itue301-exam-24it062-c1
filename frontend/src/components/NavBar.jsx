@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function NavBar() {
@@ -10,22 +10,25 @@ export default function NavBar() {
     navigate("/");
   };
 
+  const getNavLinkClass = ({ isActive }) =>
+    isActive ? "nav-link nav-link-active" : "nav-link";
+
   return (
     <nav className="navbar">
       <div className="nav-links">
         <span className="nav-brand">SwiftParcel</span>
-        <Link to="/" className="nav-link">
+        <NavLink to="/" end className={getNavLinkClass}>
           Login
-        </Link>
-        <Link to="/book" className="nav-link">
+        </NavLink>
+        <NavLink to="/book" className={getNavLinkClass}>
           Book Parcel
-        </Link>
-        <Link to="/my-parcels" className="nav-link">
+        </NavLink>
+        <NavLink to="/my-parcels" className={getNavLinkClass}>
           My Parcels
-        </Link>
-        <Link to="/agent" className="nav-link">
+        </NavLink>
+        <NavLink to="/agent" className={getNavLinkClass}>
           Agent Panel
-        </Link>
+        </NavLink>
       </div>
 
       {token && (
