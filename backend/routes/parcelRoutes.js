@@ -80,6 +80,18 @@ router.post(
   }
 );
 
+// GET /api/v1/parcels - Agent only (list all parcels for status management)
+router.get("/", authGuard, authorize("agent"), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .populate("customerId", "name email")
+      .sort({ createdAt: -1 });
+    res.status(200).json({ success: true, parcels });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/v1/parcels/my - Customer only
 router.get("/my", authGuard, authorize("customer"), async (req, res, next) => {
   try {
