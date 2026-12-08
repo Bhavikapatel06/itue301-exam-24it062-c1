@@ -14,7 +14,13 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <NavBar />
-        <Suspense fallback={<div className="container">Loading...</div>}>
+        <Suspense
+          fallback={
+            <div className="container">
+              <div className="card">Loading agent tools…</div>
+            </div>
+          }
+        >
           <Routes>
             <Route path="/" element={<LoginPage />} />
             <Route

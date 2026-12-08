@@ -1,18 +1,10 @@
-import { useAuth } from "../context/AuthContext";
-
 export default function AgentPanel() {
-  const { customer } = useAuth();
-
   return (
     <div className="container">
       <div className="card">
-        <h2>Delivery Agent Panel</h2>
-        <p>
-          Welcome, <strong>{customer?.name || customer?.email}</strong>.
-        </p>
-        <p>
-          This route is lazy-loaded and restricted to users with the{" "}
-          <code>agent</code> role.
+        <h2 style={{ marginTop: 0 }}>Delivery Agent Panel</h2>
+        <p style={{ color: "#475569", marginBottom: 0 }}>
+          Parcel status update tools will appear here for delivery agents.
         </p>
       </div>
     </div>

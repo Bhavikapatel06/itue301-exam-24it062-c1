@@ -1,34 +1,55 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../api";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("customer");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const { customer, token, login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      return;
-    }
+    setError("");
+    setLoading(true);
 
-    const name = email.split("@")[0] || "User";
-    login({ name, email: email.trim(), role }, "demo-jwt-token");
-    navigate(role === "agent" ? "/agent" : "/book");
+    try {
+      const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid email or password.");
+      }
+
+      const loggedInCustomer = data.customer || data.user;
+      login(loggedInCustomer, data.token);
+      navigate(loggedInCustomer?.role === "agent" ? "/agent" : "/book");
+    } catch (err) {
+      setError(err.message || "Unable to login. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="container">
-      <div className="card">
-        <h2>SwiftParcel Login</h2>
+      <div className="card" style={{ maxWidth: "460px", margin: "0 auto" }}>
+        <h2 style={{ marginTop: 0 }}>SwiftParcel Login</h2>
+
         {token && (
-          <p style={{ color: "#16a34a" }}>
+          <div className="alert alert-success">
             Signed in as <strong>{customer?.email}</strong> ({customer?.role})
-          </p>
+          </div>
         )}
+
+        {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -55,20 +76,9 @@ export default function LoginPage() {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="customer">Customer</option>
-              <option value="agent">Delivery Agent</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
-
-          <button type="submit">Login</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Logging in…" : "Login"}
+          </button>
         </form>
       </div>
     </div>
