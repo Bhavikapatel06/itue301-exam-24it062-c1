@@ -18,17 +18,18 @@ export default function ParcelCard({
   const badgeColor = statusColourMap[status] || "#6b7280";
 
   return (
-    <div className="card">
+    <div className="card" style={{ marginBottom: 0 }}>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: "10px",
+          gap: "8px",
+          marginBottom: "12px",
         }}
       >
         <div>
-          <strong>Tracking ID: {trackingId}</strong>
+          <strong style={{ fontSize: "15px" }}>{trackingId}</strong>
           {serviceType === "express" && (
             <span
               style={{
@@ -37,7 +38,7 @@ export default function ParcelCard({
                 borderRadius: "4px",
                 backgroundColor: "#fef3c7",
                 color: "#b45309",
-                fontSize: "12px",
+                fontSize: "11px",
                 fontWeight: 700,
               }}
             >
@@ -61,16 +62,24 @@ export default function ParcelCard({
         </span>
       </div>
 
-      <p style={{ margin: "4px 0" }}>Destination: {destinationCity}</p>
-      <p style={{ margin: "4px 0" }}>Weight: {weightKg} kg</p>
-      <p style={{ margin: "4px 0" }}>Service Type: {serviceType}</p>
-      <p style={{ margin: "4px 0" }}>Charge: ₹{charge}</p>
+      <p className="parcel-meta">
+        <strong>Destination:</strong> {destinationCity}
+      </p>
+      <p className="parcel-meta">
+        <strong>Weight:</strong> {weightKg} kg
+      </p>
+      <p className="parcel-meta">
+        <strong>Service:</strong> {serviceType}
+      </p>
+      <p className="parcel-meta">
+        <strong>Charge:</strong> ₹{charge}
+      </p>
 
       {status === "booked" && (
         <button
           type="button"
           className="btn-danger"
-          style={{ marginTop: "10px" }}
+          style={{ marginTop: "12px", width: "100%" }}
           onClick={() => onCancel(trackingId)}
         >
           Cancel
