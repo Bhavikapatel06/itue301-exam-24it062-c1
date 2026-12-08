@@ -4,7 +4,7 @@ import { API_URL } from "../api";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [mode, setMode] = useState("login"); // "login" | "register" | "agent"
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -15,10 +15,17 @@ export default function LoginPage() {
   const { customer, token, login } = useAuth();
   const navigate = useNavigate();
 
-  const handleToggleMode = () => {
-    setIsRegisterMode((prev) => !prev);
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
     setError("");
     setSuccessMsg("");
+    if (nextMode === "agent") {
+      setEmail("agent@swiftparcel.com");
+      setPassword("agent123");
+    } else if (email === "agent@swiftparcel.com") {
+      setEmail("");
+      setPassword("");
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -28,7 +35,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      if (isRegisterMode) {
+      if (mode === "register") {
         const response = await fetch(`${API_URL}/api/v1/auth/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -45,7 +52,7 @@ export default function LoginPage() {
           throw new Error(data.message || "Registration failed.");
         }
 
-        setIsRegisterMode(false);
+        setMode("login");
         setPassword("");
         setSuccessMsg("Account created successfully! Please log in.");
       } else {
@@ -71,14 +78,43 @@ export default function LoginPage() {
     }
   };
 
+  const heading =
+    mode === "register"
+      ? "Customer Sign Up"
+      : mode === "agent"
+      ? "Agent Login (Status Update)"
+      : "Customer Login";
+
   return (
     <div className="container">
       <div className="card login-card">
-        <h2 style={{ marginTop: 0 }}>
-          {isRegisterMode ? "Create SwiftParcel Account" : "SwiftParcel Login"}
-        </h2>
+        <div className="mode-tabs">
+          <button
+            type="button"
+            className={`mode-tab ${mode === "login" ? "mode-tab-active" : ""}`}
+            onClick={() => switchMode("login")}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            className={`mode-tab ${mode === "register" ? "mode-tab-active" : ""}`}
+            onClick={() => switchMode("register")}
+          >
+            Sign Up
+          </button>
+          <button
+            type="button"
+            className={`mode-tab ${mode === "agent" ? "mode-tab-active" : ""}`}
+            onClick={() => switchMode("agent")}
+          >
+            Agent Login
+          </button>
+        </div>
 
-        {token && !isRegisterMode && (
+        <h2 style={{ marginTop: 0 }}>{heading}</h2>
+
+        {token && mode !== "register" && (
           <div className="alert alert-success">
             Signed in as <strong>{customer?.email}</strong> ({customer?.role})
           </div>
@@ -88,7 +124,7 @@ export default function LoginPage() {
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          {isRegisterMode && (
+          {mode === "register" && (
             <>
               <div className="form-group">
                 <label htmlFor="name">Full Name</label>
@@ -144,32 +180,16 @@ export default function LoginPage() {
 
           <button type="submit" className="login-btn" disabled={loading}>
             {loading
-              ? isRegisterMode
+              ? mode === "register"
                 ? "Creating account…"
                 : "Logging in…"
-              : isRegisterMode
-              ? "Sign Up"
+              : mode === "register"
+              ? "Create Account"
+              : mode === "agent"
+              ? "Login as Agent"
               : "Login"}
           </button>
         </form>
-
-        <p style={{ marginTop: "16px", marginBottom: 0, textAlign: "center", fontSize: "14px" }}>
-          {isRegisterMode ? "Already have an account?" : "First time here?"}{" "}
-          <button
-            type="button"
-            onClick={handleToggleMode}
-            style={{
-              background: "none",
-              color: "#2563eb",
-              padding: 0,
-              boxShadow: "none",
-              transform: "none",
-              textDecoration: "underline",
-            }}
-          >
-            {isRegisterMode ? "Login" : "Sign up"}
-          </button>
-        </p>
       </div>
     </div>
   );

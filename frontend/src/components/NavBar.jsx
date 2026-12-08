@@ -15,8 +15,9 @@ export default function NavBar() {
 
   return (
     <nav className="navbar">
+      <span className="nav-brand">SwiftParcel</span>
+
       <div className="nav-links">
-        <span className="nav-brand">SwiftParcel</span>
         <NavLink to="/" end className={getNavLinkClass}>
           Login
         </NavLink>
@@ -31,16 +32,18 @@ export default function NavBar() {
         </NavLink>
       </div>
 
-      {token && (
-        <div className="nav-links">
-          <span style={{ fontSize: "13px", color: "#cbd5e1" }}>
-            {customer?.name || customer?.email} ({role})
-          </span>
-          <button type="button" onClick={handleLogout} className="btn-danger">
-            Logout
-          </button>
-        </div>
-      )}
+      <div className="nav-user">
+        {token && (
+          <>
+            <span style={{ fontSize: "13px", color: "#cbd5e1" }}>
+              {customer?.name || customer?.email} ({role})
+            </span>
+            <button type="button" onClick={handleLogout} className="btn-danger">
+              Logout
+            </button>
+          </>
+        )}
+      </div>
     </nav>
   );
 }
